@@ -231,6 +231,7 @@ export const ColumnReorderingMixin = (superClass) =>
         new CustomEvent('column-reorder', {
           detail: {
             columns: this._getColumnsInOrder(),
+            allColumns: [...this._columnTree.at(-1)].sort((a, b) => a._order - b._order),
           },
         }),
       );
@@ -245,6 +246,18 @@ export const ColumnReorderingMixin = (superClass) =>
      */
     _getColumnsInOrder(headerLevel = this._columnTree.length - 1) {
       return this._columnTree[headerLevel].filter((c) => !c.hidden).sort((b, a) => b._order - a._order);
+    }
+
+    /**
+     * Returns the child columns (or column groups) of the grid or of the
+     * given column group in visual order, hidden ones included.
+     *
+     * @param {!HTMLElement} parent the grid or a column group
+     * @return {!Array<!GridColumn>}
+     * @protected
+     */
+    _getChildColumnsInOrder(parent = this) {
+      return [...this._getChildColumns(parent)].sort((a, b) => (a._order || 0) - (b._order || 0));
     }
 
     /**
