@@ -5,10 +5,13 @@ import '../all-imports.js';
 import type { Grid, GridColumnVisibilityChangeEvent } from '../vaadin-grid.js';
 import type { GridColumn } from '../vaadin-grid-column.js';
 import type { GridColumnGroup } from '../vaadin-grid-column-group.js';
-import { flushGrid } from './helpers.js';
+import { flushGrid, getCellContent, getRowCells, getRows } from './helpers.js';
 
 type TestGrid = Grid & {
+  $: { header: HTMLElement; items: HTMLElement };
   _setColumnsHidden(columns: GridColumn[], hidden: boolean): void;
+  _renderColumnTree(): void;
+  _resetKeyboardNavigation(): void;
 };
 
 describe('column hiding', () => {
@@ -129,6 +132,122 @@ describe('column hiding', () => {
       flushGrid(grid);
       const headerRow = grid.shadowRoot!.querySelector('#header tr:last-child')!;
       expect(headerRow.querySelectorAll('[part~="cell"]')).to.have.lengthOf(3);
+    });
+  });
+
+  describe('many hidden changes at once', () => {
+    let renderSpy: sinon.SinonSpy;
+
+    beforeEach(async () => {
+      grid = fixtureSync('<vaadin-grid></vaadin-grid>');
+      for (let i = 0; i < 20; i++) {
+        const column = document.createElement('vaadin-grid-column');
+        column.header = `Header ${i}`;
+        column.renderer = (root, _column, model) => {
+          root.textContent = `${i}-${(model.item as { name: string }).name}`;
+        };
+        grid.appendChild(column);
+      }
+      grid.items = [{ name: 'a' }, { name: 'b' }];
+      columns = [...grid.querySelectorAll('vaadin-grid-column')];
+      flushGrid(grid);
+      await nextFrame();
+      renderSpy = sinon.spy(grid, '_renderColumnTree');
+    });
+
+    function getRowTexts(row: HTMLTableRowElement): string[] {
+      return getRowCells(row).map((cell) => getCellContent(cell).textContent);
+    }
+
+    function getHeaderTexts(): string[] {
+      return getRowTexts(getRows(grid.$.header).at(-1)!);
+    }
+
+    function getBodyTexts(index: number): string[] {
+      return getRowTexts(
+        getRows(grid.$.items).find((row) => (row as HTMLTableRowElement & { index: number }).index === index)!,
+      );
+    }
+
+    it('should render the column tree once when the hidden property of many columns is set', async () => {
+      columns.forEach((column) => {
+        column.hidden = true;
+      });
+      await nextFrame();
+      expect(renderSpy).to.be.calledOnce;
+    });
+
+    it('should render the column tree once when many columns are hidden on behalf of the user', async () => {
+      grid._setColumnsHidden(columns, true);
+      await nextFrame();
+      expect(renderSpy).to.be.calledOnce;
+    });
+
+    it('should render the column tree once when many columns are shown on behalf of the user', async () => {
+      grid._setColumnsHidden(columns, true);
+      await nextFrame();
+      renderSpy.resetHistory();
+
+      grid._setColumnsHidden(columns, false);
+      await nextFrame();
+      expect(renderSpy).to.be.calledOnce;
+    });
+
+    it('should not reset keyboard navigation for each hidden change', () => {
+      const resetSpy = sinon.spy(grid, '_resetKeyboardNavigation');
+      grid._setColumnsHidden(columns, true);
+      expect(resetSpy).to.be.not.called;
+    });
+
+    it('should render the remaining columns after many columns are hidden', () => {
+      grid._setColumnsHidden(
+        columns.filter((_column, i) => i % 2 === 1),
+        true,
+      );
+      flushGrid(grid);
+      expect(getHeaderTexts()).to.eql(columns.map((_column, i) => `Header ${i}`).filter((_text, i) => i % 2 === 0));
+      expect(getBodyTexts(1)).to.eql(columns.map((_column, i) => `${i}-b`).filter((_text, i) => i % 2 === 0));
+    });
+
+    it('should remove the cell content of hidden columns from the grid', () => {
+      const hiddenColumns = columns.slice(5);
+      grid._setColumnsHidden(hiddenColumns, true);
+      flushGrid(grid);
+      const contents = [...grid.querySelectorAll('vaadin-grid-cell-content')];
+      // Header, footer, sizer and two body cells for each of the 5 visible columns
+      expect(contents).to.have.lengthOf(5 * 5);
+    });
+
+    it('should remove the cell content of all hidden columns before detaching their cells', () => {
+      const [firstCell, ...otherCells] = getRowCells(getRows(grid.$.items)[0]);
+      const lastContent = getCellContent(otherCells.at(-1)!);
+      let isFirstCellConnected: boolean | undefined;
+      sinon.stub(lastContent, 'remove').callsFake(() => {
+        isFirstCellConnected ??= firstCell.isConnected;
+        lastContent.parentNode?.removeChild(lastContent);
+      });
+      grid._setColumnsHidden(columns, true);
+      flushGrid(grid);
+      expect(isFirstCellConnected).to.be.true;
+    });
+
+    it('should render all columns again after many columns are hidden and shown', () => {
+      grid._setColumnsHidden(columns, true);
+      flushGrid(grid);
+
+      grid._setColumnsHidden(columns, false);
+      flushGrid(grid);
+      expect(getHeaderTexts()).to.eql(columns.map((_column, i) => `Header ${i}`));
+      expect(getBodyTexts(0)).to.eql(columns.map((_column, i) => `${i}-a`));
+      expect(getBodyTexts(1)).to.eql(columns.map((_column, i) => `${i}-b`));
+    });
+
+    it('should move the focusable body cell to a visible column after many columns are hidden', () => {
+      getRowCells(getRows(grid.$.items)[0])[0].focus();
+      grid._setColumnsHidden(columns.slice(0, 10), true);
+      flushGrid(grid);
+      const focusableCell = grid.$.items.querySelector<HTMLElement & { _column: GridColumn }>('[tabindex="0"]')!;
+      expect(focusableCell._column).to.equal(columns[10]);
     });
   });
 });

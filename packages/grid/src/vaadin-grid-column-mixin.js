@@ -487,7 +487,6 @@ export const ColumnBaseMixin = (superClass) =>
         );
 
         this._grid._debounceUpdateFrozenColumn?.();
-        this._grid._resetKeyboardNavigation?.();
       }
       this._previousHidden = hidden;
     }
