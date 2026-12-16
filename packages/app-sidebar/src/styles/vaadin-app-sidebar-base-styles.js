@@ -32,6 +32,28 @@ export const appSidebarStyles = css`
     padding: var(--vaadin-app-sidebar-footer-padding, var(--vaadin-padding-s));
   }
 
+  #brand {
+    display: flex;
+    align-items: center;
+    gap: var(--vaadin-side-nav-item-gap, var(--vaadin-gap-s));
+    /* Same padding as a side nav item, to align the logo with the item icons */
+    padding: var(
+      --vaadin-side-nav-item-padding,
+      var(--vaadin-padding-block-container) var(--vaadin-padding-inline-container)
+    );
+  }
+
+  ::slotted([slot='logo']) {
+    --_icon-size: var(--vaadin-app-sidebar-icon-size, 1lh);
+    --_logo-size: var(--vaadin-app-sidebar-logo-size, var(--_icon-size));
+    flex: none;
+    box-sizing: border-box;
+    width: var(--_logo-size);
+    height: var(--_logo-size);
+    /* Keep a logo of another size centered with the item icons */
+    margin-inline: calc((var(--_icon-size) - var(--_logo-size)) / 2);
+  }
+
   #content {
     flex: 1;
     min-height: 0;

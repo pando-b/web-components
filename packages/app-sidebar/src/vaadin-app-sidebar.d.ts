@@ -10,8 +10,8 @@ import { ElementMixin } from '@vaadin/component-base/src/element-mixin.js';
  * a scrollable content area and a footer.
  *
  * ```html
- * <vaadin-app-sidebar>
- *   <div slot="header">My App</div>
+ * <vaadin-app-sidebar app-name="My App">
+ *   <img slot="logo" src="logo.svg" alt="">
  *
  *   <vaadin-side-nav>
  *     <vaadin-side-nav-item path="/">Home</vaadin-side-nav-item>
@@ -44,7 +44,7 @@ import { ElementMixin } from '@vaadin/component-base/src/element-mixin.js';
  *
  * Attribute    | Description
  * -------------|-------------
- * `has-header` | Set when the element has header content.
+ * `has-header` | Set when the element has header content, a logo or an app name.
  * `has-footer` | Set when the element has footer content.
  * `overflow`   | Set to `top`, `bottom`, both, or none, depending on where the content overflows.
  *
@@ -57,14 +57,25 @@ import { ElementMixin } from '@vaadin/component-base/src/element-mixin.js';
  * `--vaadin-app-sidebar-divider-width`   |
  * `--vaadin-app-sidebar-footer-padding`  |
  * `--vaadin-app-sidebar-header-padding`  |
+ * `--vaadin-app-sidebar-icon-size`       |
+ * `--vaadin-app-sidebar-logo-size`       |
  *
  * See [Styling Components](https://vaadin.com/docs/latest/styling/styling-components) documentation.
  *
  * @slot - The main navigation content, such as a side nav. Scrolls when it does not fit.
- * @slot header - The content above the main content, such as an app logo and name.
+ * @slot logo - The app logo: an `<img>`, `<svg>` or `<vaadin-icon>` element.
+ * @slot app-name - Custom app name content that replaces the `appName` property.
+ * @slot header - Custom content above the main content. Replaces the logo and the app name.
  * @slot footer - The content below the main content, such as a side nav with secondary links.
  */
-declare class AppSidebar extends ElementMixin(HTMLElement) {}
+declare class AppSidebar extends ElementMixin(HTMLElement) {
+  /**
+   * The name of the application, shown next to the logo.
+   *
+   * @attr {string} app-name
+   */
+  appName: string | null | undefined;
+}
 
 declare global {
   interface HTMLElementTagNameMap {

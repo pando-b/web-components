@@ -34,30 +34,20 @@
         margin: 0;
       }
 
-      .app-header {
-        display: flex;
-        align-items: center;
-        gap: var(--vaadin-gap-s);
-        font-weight: 600;
+      .app-name {
         font-size: 1.125rem;
+        font-weight: 600;
       }
 
       .app-logo {
-        display: grid;
-        place-items: center;
-        width: 1.75rem;
-        height: 1.75rem;
         border-radius: var(--vaadin-radius-m);
         background: var(--vaadin-text-color);
         color: var(--vaadin-background-color);
-        --vaadin-icon-size: 1rem;
-        /* Center the logo with the side nav item icons (1.25rem) */
-        margin-inline-start: calc(
-          var(--vaadin-padding-inline-container) + var(--vaadin-side-nav-item-border-width) - (1.75rem - 1.25rem) / 2
-        );
+        --vaadin-icon-visual-size: 1rem;
       }
 
       vaadin-app-sidebar {
+        --vaadin-app-sidebar-logo-size: 1.75rem;
         width: 16rem;
         height: 100vh;
       }
@@ -66,12 +56,8 @@
 
   <body>
     <vaadin-app-sidebar>
-      <div slot="header" class="app-header">
-        <span class="app-logo">
-          <vaadin-icon src="./assets/lucide-icons/users.svg"></vaadin-icon>
-        </span>
-        HR App
-      </div>
+      <vaadin-icon slot="logo" class="app-logo" src="./assets/lucide-icons/users.svg"></vaadin-icon>
+      <span slot="app-name" class="app-name">HR App</span>
 
       <vaadin-side-nav>
         <vaadin-side-nav-item path="/home">

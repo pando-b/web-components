@@ -48,6 +48,34 @@ describe('vaadin-app-sidebar', () => {
       expect(sidebar.hasAttribute('has-header')).to.be.true;
     });
 
+    ['logo', 'app-name'].forEach((slotName) => {
+      it(`should toggle has-header attribute on ${slotName} slot content`, async () => {
+        sidebar.querySelector('[slot="header"]')!.remove();
+
+        const element = document.createElement('span');
+        element.slot = slotName;
+        sidebar.appendChild(element);
+        await nextFrame();
+        expect(sidebar.hasAttribute('has-header')).to.be.true;
+
+        element.remove();
+        await nextFrame();
+        expect(sidebar.hasAttribute('has-header')).to.be.false;
+      });
+    });
+
+    it('should toggle has-header attribute on appName property change', async () => {
+      sidebar.querySelector('[slot="header"]')!.remove();
+
+      sidebar.appName = 'My App';
+      await nextFrame();
+      expect(sidebar.hasAttribute('has-header')).to.be.true;
+
+      sidebar.appName = null;
+      await nextFrame();
+      expect(sidebar.hasAttribute('has-header')).to.be.false;
+    });
+
     it('should toggle has-footer attribute on footer slot content', async () => {
       expect(sidebar.hasAttribute('has-footer')).to.be.true;
 

@@ -28,6 +28,12 @@ snapshots["vaadin-app-sidebar host footer"] =
 snapshots["vaadin-app-sidebar shadow default"] = 
 `<div part="header">
   <slot name="header">
+    <div id="brand">
+      <slot name="logo">
+      </slot>
+      <slot name="app-name">
+      </slot>
+    </div>
   </slot>
 </div>
 <div
@@ -43,4 +49,30 @@ snapshots["vaadin-app-sidebar shadow default"] =
 </div>
 `;
 /* end snapshot vaadin-app-sidebar shadow default */
+
+snapshots["vaadin-app-sidebar shadow app name"] = 
+`<div part="header">
+  <slot name="header">
+    <div id="brand">
+      <slot name="logo">
+      </slot>
+      <slot name="app-name">
+        My App
+      </slot>
+    </div>
+  </slot>
+</div>
+<div
+  id="content"
+  part="content"
+>
+  <slot>
+  </slot>
+</div>
+<div part="footer">
+  <slot name="footer">
+  </slot>
+</div>
+`;
+/* end snapshot vaadin-app-sidebar shadow app name */
 
